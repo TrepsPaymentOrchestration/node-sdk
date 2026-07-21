@@ -47,6 +47,8 @@ export type {
   HostedPageQueryResponseData,
   HostedPagePayment,
   HostedPageTransaction,
+  IFrameInitRequest,
+  IFrameCssVariables,
 } from './types/hostedPage.js';
 
 export type {

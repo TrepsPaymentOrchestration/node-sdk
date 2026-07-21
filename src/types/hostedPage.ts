@@ -43,6 +43,78 @@ export interface HostedPageInitRequest {
   shipping_address?: Address;
 }
 
+/**
+ * Inline CSS customization for the embedded IFrame payment form. Field naming is inconsistent
+ * in the source spec (a mix of underscored tokens and literal hyphenated CSS properties) — kept
+ * exactly as documented since that's what the API expects on the wire.
+ */
+export interface IFrameCssVariables {
+  text_color?: string;
+  text_font_weight?: string;
+  'font-family'?: string;
+  'font-size'?: string;
+  input_bg?: string;
+  input_border?: string;
+  input_radius?: string;
+  input_padding?: string;
+  input_color?: string;
+  input_font_weight?: string;
+  button_background_color?: string;
+  button_background_color_hover?: string;
+  button_color?: string;
+  button_color_hover?: string;
+  button_padding?: string;
+  button_border?: string;
+  button_border_hover?: string;
+  button_width?: string;
+  button_max_width?: string;
+  button_transition?: string;
+  button_container_text_align?: string;
+  button_container_margin_top?: string;
+  label_margin?: string;
+  installment_border_color?: string;
+  installment_selected_border_color?: string;
+  installment_selected_background_color?: string;
+  /** '0' or '1' as a string, matching the documented examples. */
+  'hide-installments'?: string;
+  /** '0' or '1' as a string, matching the documented examples. */
+  'hide-pay-button'?: string;
+  /** '0' or '1' as a string, matching the documented examples. */
+  'hide-labels'?: string;
+}
+
+/** POST /api/payment/hostedpage with iframe_flag: 1 (embedded IFrame checkout). */
+export interface IFrameInitRequest {
+  /** Unique reference for the order, up to 50 chars. */
+  external_order_id: string;
+  amount: number;
+  /** ISO currency code, e.g. TRY, USD, EUR, GBP. */
+  currency: string;
+  /** Forces the 3D Secure flow. */
+  secure_flag?: number;
+  /** Auth=1, PreAuth=2 */
+  transaction_type: number;
+  min_installment?: number;
+  max_installment?: number;
+  /** ISO 8601 expiry for the payment link/token. */
+  expire_date?: string;
+  /** HTTPS callback URL the result is POSTed to. */
+  return_url: string;
+  /** Retry with an alternate POS on bank failure. */
+  retry_fail?: boolean;
+  customer_commission_plan_code?: string;
+  vpos_code?: string;
+  /** The URL of the web page the iframe is embedded into. */
+  iframe_web_uri: string;
+  /** UI language, e.g. 'tr'. */
+  lang?: string;
+  'css-variables'?: IFrameCssVariables;
+  buyer?: Buyer;
+  products?: Product[];
+  billing_address?: Address;
+  shipping_address?: Address;
+}
+
 export interface HostedPageInitResponseData {
   /** URL to redirect the customer's browser to. */
   url: string;

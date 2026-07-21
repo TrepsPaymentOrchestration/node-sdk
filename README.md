@@ -8,9 +8,9 @@ Official Node.js / TypeScript SDK for the **Treps Payment Orchestration Platform
 
 This v0.1 release covers the core integration flows: **Authentication**, **Financial
 Transactions** (sale / pre-auth / post-auth / refund / void), **3D Secure**, the
-**Secure Payment Page** (Hosted Page), and **Query Operations** (BIN lookup, transaction/order
-detail & reporting, commissions, installments, saved-card search). See
-[Roadmap](#roadmap) for what's next.
+**Secure Payment Page** (Hosted Page) and its **embedded IFrame** variant, and **Query
+Operations** (BIN lookup, transaction/order detail & reporting, commissions, installments,
+saved-card search). See [Roadmap](#roadmap) for what's next.
 
 Full API reference: **[REPLACE ME: public docs site URL]** (Transaction Types, 3D Secure,
 Secure Payment Page, and Hash Verification pages).
@@ -146,6 +146,32 @@ const status = await treps.hostedPage.query(session.token);
 console.log(status.order.order_completed, status.order.order_success_amount);
 ```
 
+### Embedded IFrame checkout
+
+Same endpoint, `iframe_flag: 1` — embed the returned URL in an `<iframe>` on your own page
+instead of redirecting to it, with optional inline styling:
+
+```ts
+const session = await treps.hostedPage.createIframe({
+  external_order_id: 'ORDER-1004',
+  amount: 2500,
+  currency: 'TRY',
+  transaction_type: 1,
+  return_url: 'https://your-site.com/payment/return',
+  iframe_web_uri: 'https://your-site.com/checkout',
+  lang: 'tr',
+  'css-variables': {
+    button_background_color: '#10b981',
+    'font-family': 'Segoe UI, Roboto, sans-serif',
+  },
+});
+
+// <iframe src={session.url}> on your checkout page
+```
+
+`query(session.token)` works the same way for both `create()` and `createIframe()` sessions —
+it's the same underlying endpoint.
+
 ## Query operations
 
 Read-only lookups and reporting — none of these trigger webhooks or change any state:
@@ -204,6 +230,7 @@ Runnable, self-contained scripts under [`examples/`](./examples):
 | [`quickstart.ts`](./examples/quickstart.ts) | `sale` followed by a `refund` |
 | [`three-d-secure.ts`](./examples/three-d-secure.ts) | `threeDSecure.init`, decoding the redirect form, and verifying + completing the `return_url` callback |
 | [`hosted-page.ts`](./examples/hosted-page.ts) | Creating a Secure Payment Page session and polling it by token |
+| [`iframe.ts`](./examples/iframe.ts) | Embedded IFrame checkout with custom CSS variables |
 | [`query.ts`](./examples/query.ts) | BIN lookup, transaction/order detail, reports, commissions, installments, and card search |
 
 ```bash
@@ -224,7 +251,6 @@ mock server in tests).
 
 Not yet covered by this SDK (planned as fast-follow modules):
 
-- IFrame-embedded checkout (same endpoint as Hosted Page, `iframe_flag: 1`)
 - Card operations (create/update/delete a saved card — `query.cards()` search is already covered)
 - Insurance and payment links
 - Closed Loop Wallet
