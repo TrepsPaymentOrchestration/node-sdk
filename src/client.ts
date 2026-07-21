@@ -4,6 +4,7 @@ import type { LoginResponseData } from './types/auth.js';
 import { PaymentsResource } from './resources/payments.js';
 import { ThreeDSecureResource } from './resources/threeDSecure.js';
 import { HostedPageResource } from './resources/hostedPage.js';
+import { QueryResource } from './resources/query.js';
 
 export type TrepsEnvironment = 'sandbox' | 'production';
 
@@ -50,6 +51,8 @@ export class TrepsClient {
   readonly threeDSecure: ThreeDSecureResource;
   /** Secure Payment Page (Hosted Page) create/query. */
   readonly hostedPage: HostedPageResource;
+  /** BIN lookup, transaction/order detail & reporting, commissions, installments, saved cards. */
+  readonly query: QueryResource;
 
   constructor(options: TrepsClientOptions) {
     this.username = options.username;
@@ -61,6 +64,7 @@ export class TrepsClient {
     this.payments = new PaymentsResource(this);
     this.threeDSecure = new ThreeDSecureResource(this);
     this.hostedPage = new HostedPageResource(this);
+    this.query = new QueryResource(this);
   }
 
   /** Performs POST /api/auth and returns the raw response — most callers don't need this directly. */

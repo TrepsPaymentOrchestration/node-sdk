@@ -7,8 +7,10 @@ Official Node.js / TypeScript SDK for the **Treps Payment Orchestration Platform
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 This v0.1 release covers the core integration flows: **Authentication**, **Financial
-Transactions** (sale / pre-auth / post-auth / refund / void), **3D Secure**, and the
-**Secure Payment Page** (Hosted Page). See [Roadmap](#roadmap) for what's next.
+Transactions** (sale / pre-auth / post-auth / refund / void), **3D Secure**, the
+**Secure Payment Page** (Hosted Page), and **Query Operations** (BIN lookup, transaction/order
+detail & reporting, commissions, installments, saved-card search). See
+[Roadmap](#roadmap) for what's next.
 
 Full API reference: **[REPLACE ME: public docs site URL]** (Transaction Types, 3D Secure,
 Secure Payment Page, and Hash Verification pages).
@@ -144,6 +146,37 @@ const status = await treps.hostedPage.query(session.token);
 console.log(status.order.order_completed, status.order.order_success_amount);
 ```
 
+## Query operations
+
+Read-only lookups and reporting — none of these trigger webhooks or change any state:
+
+```ts
+// BIN lookup
+const bin = await treps.query.bin({ card_bin: '43550843' });
+
+// Transaction / order detail
+const tx = await treps.query.transactionDetail({ transaction_id: 'TRX-2-Tf8a6M5YtK' });
+const order = await treps.query.orderDetail({ external_order_id: 'ORDER-1001' });
+
+// Paginated reports
+const transactions = await treps.query.transactionReport({ page: 1, page_size: 100 });
+const orders = await treps.query.orderReport({ page: 1, page_size: 100 });
+
+// Commissions
+const schemes = await treps.query.customerCommissions();
+const scheme = await treps.query.customerCommissionItems(schemes[0].code);
+
+// Installment options for a card BIN + plan
+const installments = await treps.query.installments({
+  bin: '48248929',
+  currency: 'TRY',
+  planCode: 'Mus_01',
+});
+
+// Search saved/tokenized cards
+const cards = await treps.query.cards({ customer_code: 'CARD10' });
+```
+
 ## Error handling
 
 Any failed request (non-2xx HTTP, or a 2xx response with `status: false`) throws
@@ -171,6 +204,7 @@ Runnable, self-contained scripts under [`examples/`](./examples):
 | [`quickstart.ts`](./examples/quickstart.ts) | `sale` followed by a `refund` |
 | [`three-d-secure.ts`](./examples/three-d-secure.ts) | `threeDSecure.init`, decoding the redirect form, and verifying + completing the `return_url` callback |
 | [`hosted-page.ts`](./examples/hosted-page.ts) | Creating a Secure Payment Page session and polling it by token |
+| [`query.ts`](./examples/query.ts) | BIN lookup, transaction/order detail, reports, commissions, installments, and card search |
 
 ```bash
 TREPS_USERNAME=... TREPS_PASSWORD=... TREPS_MERCHANT_ID=... npx tsx examples/quickstart.ts
@@ -191,8 +225,8 @@ mock server in tests).
 Not yet covered by this SDK (planned as fast-follow modules):
 
 - IFrame-embedded checkout (same endpoint as Hosted Page, `iframe_flag: 1`)
-- Card operations (tokenized/saved card management)
-- Query operations, insurance, and payment links
+- Card operations (create/update/delete a saved card — `query.cards()` search is already covered)
+- Insurance and payment links
 - Closed Loop Wallet
 
 Contributions and issues are welcome — see [SECURITY.md](./SECURITY.md) for reporting

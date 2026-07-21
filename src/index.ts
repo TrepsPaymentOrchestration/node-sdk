@@ -8,6 +8,7 @@ export { verifyReturnUrlHash } from './hash.js';
 export { PaymentsResource } from './resources/payments.js';
 export { ThreeDSecureResource } from './resources/threeDSecure.js';
 export { HostedPageResource } from './resources/hostedPage.js';
+export { QueryResource } from './resources/query.js';
 
 export type {
   ApiResponse,
@@ -47,3 +48,31 @@ export type {
   HostedPagePayment,
   HostedPageTransaction,
 } from './types/hostedPage.js';
+
+export type {
+  BinQueryRequest,
+  BinQueryResponseData,
+  TransactionDetailQueryRequest,
+  TransactionDetailQueryResponseData,
+  TransactionReportQueryRequest,
+  TransactionReportQueryResponseData,
+  TransactionReportItem,
+  OrderDetailQueryRequest,
+  OrderDetailQueryResponseData,
+  OrderDetailAddress,
+  OrderDetailProduct,
+  OrderDetailPayment,
+  OrderReportQueryRequest,
+  OrderReportQueryResponseData,
+  OrderReportItem,
+  CustomerCommissionScheme,
+  CustomerCommissionQueryResponseData,
+  CustomerCommissionItem,
+  CustomerCommissionItemQueryResponseData,
+  InstallmentQueryRequest,
+  InstallmentOption,
+  InstallmentQueryResponseData,
+  CardQueryRequest,
+  SavedCard,
+  CardQueryResponseData,
+} from './types/query.js';
