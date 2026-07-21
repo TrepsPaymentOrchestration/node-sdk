@@ -8,9 +8,10 @@ Official Node.js / TypeScript SDK for the **Treps Payment Orchestration Platform
 
 This v0.1 release covers the core integration flows: **Authentication**, **Financial
 Transactions** (sale / pre-auth / post-auth / refund / void), **3D Secure**, the
-**Secure Payment Page** (Hosted Page) and its **embedded IFrame** variant, and **Query
+**Secure Payment Page** (Hosted Page) and its **embedded IFrame** variant, **Query
 Operations** (BIN lookup, transaction/order detail & reporting, commissions, installments,
-saved-card search). See [Roadmap](#roadmap) for what's next.
+saved-card search), and **Card Operations** (add / update / remove a tokenized card). See
+[Roadmap](#roadmap) for what's next.
 
 Full API reference: **[REPLACE ME: public docs site URL]** (Transaction Types, 3D Secure,
 Secure Payment Page, and Hash Verification pages).
@@ -203,6 +204,32 @@ const installments = await treps.query.installments({
 const cards = await treps.query.cards({ customer_code: 'CARD10' });
 ```
 
+## Card operations
+
+Save, update, and remove tokenized cards (searching them is `treps.query.cards()` above,
+since it's read-only):
+
+```ts
+const card = await treps.cards.add({
+  card_owner_name: 'Mehmet Yılmaz',
+  customer_code: 'CARD10',
+  card_number: '5406675406675403',
+  card_expire_date: '12/2040',
+  card_alias: 'İş Bankası kartım',
+  card_reference_code: 'ref-001',
+});
+
+await treps.cards.update({
+  customer_code: 'CARD10',
+  card_token: card.card_token,
+  card_alias: 'New alias',
+  card_owner_name: 'Mehmet Yılmaz',
+  card_expire_date: '12/2040',
+});
+
+await treps.cards.remove({ customer_code: 'CARD10', card_token: card.card_token });
+```
+
 ## Error handling
 
 Any failed request (non-2xx HTTP, or a 2xx response with `status: false`) throws
@@ -232,6 +259,7 @@ Runnable, self-contained scripts under [`examples/`](./examples):
 | [`hosted-page.ts`](./examples/hosted-page.ts) | Creating a Secure Payment Page session and polling it by token |
 | [`iframe.ts`](./examples/iframe.ts) | Embedded IFrame checkout with custom CSS variables |
 | [`query.ts`](./examples/query.ts) | BIN lookup, transaction/order detail, reports, commissions, installments, and card search |
+| [`card.ts`](./examples/card.ts) | Add, update, search, and remove a saved card |
 
 ```bash
 TREPS_USERNAME=... TREPS_PASSWORD=... TREPS_MERCHANT_ID=... npx tsx examples/quickstart.ts
@@ -251,7 +279,6 @@ mock server in tests).
 
 Not yet covered by this SDK (planned as fast-follow modules):
 
-- Card operations (create/update/delete a saved card — `query.cards()` search is already covered)
 - Insurance and payment links
 - Closed Loop Wallet
 

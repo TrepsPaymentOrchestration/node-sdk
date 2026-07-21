@@ -9,6 +9,7 @@ export { PaymentsResource } from './resources/payments.js';
 export { ThreeDSecureResource } from './resources/threeDSecure.js';
 export { HostedPageResource } from './resources/hostedPage.js';
 export { QueryResource } from './resources/query.js';
+export { CardResource } from './resources/card.js';
 
 export type {
   ApiResponse,
@@ -78,3 +79,11 @@ export type {
   SavedCard,
   CardQueryResponseData,
 } from './types/query.js';
+
+export type {
+  AddCardRequest,
+  AddCardResponseData,
+  UpdateCardRequest,
+  RemoveCardRequest,
+  RemoveCardResponseData,
+} from './types/card.js';
