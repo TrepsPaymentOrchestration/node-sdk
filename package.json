@@ -1,0 +1,62 @@
+{
+  "name": "@treps/node-sdk",
+  "version": "0.1.0",
+  "description": "Official Node.js/TypeScript SDK for the Treps Payment Orchestration Platform — Authentication, Financial Transactions, 3D Secure, and Secure Payment Page (Hosted Page).",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "treps",
+    "payment",
+    "payment-orchestration",
+    "3d-secure",
+    "hosted-page",
+    "sdk"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/TrepsPaymentOrchestration/node-sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TrepsPaymentOrchestration/node-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TrepsPaymentOrchestration/node-sdk/issues"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "eslint": "^9.17.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.10"
+  }
+}
