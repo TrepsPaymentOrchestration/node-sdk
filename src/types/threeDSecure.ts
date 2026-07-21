@@ -53,5 +53,4 @@ export interface ReturnUrlPayload {
   retry_fail?: 'TRUE' | 'FALSE';
   retry_count?: string;
   hash: string;
-  [key: string]: string | number | undefined;
 }

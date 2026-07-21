@@ -20,28 +20,30 @@ function escapeHashValue(value: unknown): string {
  * 5. SHA-512 the resulting string and Base64-encode the digest.
  *
  * @param payload The raw fields exactly as received on your return_url endpoint — do not rename
- *   or remap keys/values before calling this.
+ *   or remap keys/values before calling this. Accepts any object shape (e.g. a raw `req.body`
+ *   or a typed `ReturnUrlPayload`).
  * @param secretKey Your 3D Security Key, from the Treps Portal (Settings).
  * @returns true if the computed hash matches `payload.hash`.
  *
  * @remarks Never trust `threeD_status === 'SUCCESS'` without this check passing.
  */
-export function verifyReturnUrlHash(payload: Record<string, unknown>, secretKey: string): boolean {
-  const providedHash = payload['hash'];
+export function verifyReturnUrlHash(payload: object, secretKey: string): boolean {
+  const fields = payload as Record<string, unknown>;
+  const providedHash = fields['hash'];
   if (typeof providedHash !== 'string' || providedHash.length === 0) {
     return false;
   }
 
-  const sortedKeys = Object.keys(payload)
+  const sortedKeys = Object.keys(fields)
     .filter((key) => !ALWAYS_EXCLUDED.has(key.toLowerCase()))
     .filter((key) => {
-      const value = payload[key];
+      const value = fields[key];
       return value !== undefined && value !== null && value !== '';
     })
     .sort((a, b) => a.toLocaleLowerCase('en-US').localeCompare(b.toLocaleLowerCase('en-US')));
 
   const hashInput =
-    sortedKeys.map((key) => escapeHashValue(payload[key])).join('|') + '|' + escapeHashValue(secretKey);
+    sortedKeys.map((key) => escapeHashValue(fields[key])).join('|') + '|' + escapeHashValue(secretKey);
 
   const calculatedHash = createHash('sha512').update(hashInput, 'utf8').digest('base64');
 

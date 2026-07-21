@@ -162,6 +162,20 @@ try {
 }
 ```
 
+## Examples
+
+Runnable, self-contained scripts under [`examples/`](./examples):
+
+| File | Demonstrates |
+| --- | --- |
+| [`quickstart.ts`](./examples/quickstart.ts) | `sale` followed by a `refund` |
+| [`three-d-secure.ts`](./examples/three-d-secure.ts) | `threeDSecure.init`, decoding the redirect form, and verifying + completing the `return_url` callback |
+| [`hosted-page.ts`](./examples/hosted-page.ts) | Creating a Secure Payment Page session and polling it by token |
+
+```bash
+TREPS_USERNAME=... TREPS_PASSWORD=... TREPS_MERCHANT_ID=... npx tsx examples/quickstart.ts
+```
+
 ## Environments
 
 | Environment  | Base URL                   |
