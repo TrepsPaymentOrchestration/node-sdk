@@ -6,6 +6,8 @@ import { ThreeDSecureResource } from './resources/threeDSecure.js';
 import { HostedPageResource } from './resources/hostedPage.js';
 import { QueryResource } from './resources/query.js';
 import { CardResource } from './resources/card.js';
+import { PaymentLinkResource } from './resources/paymentLink.js';
+import { InsuranceResource } from './resources/insurance.js';
 
 export type TrepsEnvironment = 'sandbox' | 'production';
 
@@ -56,6 +58,10 @@ export class TrepsClient {
   readonly query: QueryResource;
   /** Save/update/remove a tokenized card. */
   readonly cards: CardResource;
+  /** Shareable payment links (create/get/list). */
+  readonly paymentLinks: PaymentLinkResource;
+  /** Insurance-sector payments. */
+  readonly insurance: InsuranceResource;
 
   constructor(options: TrepsClientOptions) {
     this.username = options.username;
@@ -69,6 +75,8 @@ export class TrepsClient {
     this.hostedPage = new HostedPageResource(this);
     this.query = new QueryResource(this);
     this.cards = new CardResource(this);
+    this.paymentLinks = new PaymentLinkResource(this);
+    this.insurance = new InsuranceResource(this);
   }
 
   /** Performs POST /api/auth and returns the raw response — most callers don't need this directly. */

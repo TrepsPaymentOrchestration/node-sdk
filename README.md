@@ -10,8 +10,8 @@ This v0.1 release covers the core integration flows: **Authentication**, **Finan
 Transactions** (sale / pre-auth / post-auth / refund / void), **3D Secure**, the
 **Secure Payment Page** (Hosted Page) and its **embedded IFrame** variant, **Query
 Operations** (BIN lookup, transaction/order detail & reporting, commissions, installments,
-saved-card search), and **Card Operations** (add / update / remove a tokenized card). See
-[Roadmap](#roadmap) for what's next.
+saved-card search), **Card Operations** (add / update / remove a tokenized card), **Payment
+Links**, and **Insurance-sector Payments**. See [Roadmap](#roadmap) for what's next.
 
 Full API reference: **[REPLACE ME: public docs site URL]** (Transaction Types, 3D Secure,
 Secure Payment Page, and Hash Verification pages).
@@ -230,6 +230,69 @@ await treps.cards.update({
 await treps.cards.remove({ customer_code: 'CARD10', card_token: card.card_token });
 ```
 
+## Payment links
+
+Create a shareable link (email/SMS/WhatsApp) that the customer opens to complete payment on a
+Treps-hosted page — no card details ever touch your servers:
+
+```ts
+const link = await treps.paymentLinks.create({
+  name: 'Invoice #1042',
+  external_order_id: 'ORDER-1005',
+  customer_commission_plan_code: '',
+  amount: 2500,
+  currency: 'TRY',
+  transaction_type: 1,
+  min_installment: 1,
+  expire_date: '2026-12-31T23:59:59Z',
+  onetime_flag: 1, // single-use: can't be paid again once completed
+});
+
+console.log(link.token); // share a URL built around this token, or query/list by it
+```
+
+```ts
+const details = await treps.paymentLinks.get({ token: link.token });
+console.log(details.have_completed_order, details.status);
+
+const links = await treps.paymentLinks.list({ status: 1 });
+```
+
+> **Note:** the docs describe `status` inconsistently (a reference panel says `1`=active/`2`=expired,
+> but real examples only ever show `0`/`1`). Prefer `have_completed_order` and `expire_date` over
+> `status` for the checks that actually matter to you.
+
+## Insurance-sector payments
+
+The only endpoint with an insurance-specific request shape is the payment itself — it takes a
+tokenized `card_insurance` reference (BIN + last four + the cardholder's tax ID) instead of raw
+card details, and `is_moto` is mandatory:
+
+```ts
+const result = await treps.insurance.pay({
+  external_order_id: 'ORDER-1006',
+  amount: 800.5,
+  currency: 'TRY',
+  installment: 1,
+  client_ip: req.ip,
+  is_moto: true,
+  card_insurance: {
+    card_owner_name: 'Mehmet Yılmaz',
+    card_bin: '12345678',
+    card_last_four: '9876',
+    owner_vkn_tckn: '1234567890',
+    card_owner_customer_id: 'CUS_78945612',
+  },
+});
+```
+
+Voiding or refunding an insurance payment uses the exact same `treps.payments.void()` /
+`treps.payments.refund()` methods as any other transaction — the docs site's "insurance
+void/refund" entries are, at the wire level, identical to the regular ones (its "detached
+refund" variant is in turn identical to its own regular refund entry, which looks like a
+documentation copy/paste rather than an intentionally distinct contract), so nothing
+insurance-specific is duplicated here.
+
 ## Error handling
 
 Any failed request (non-2xx HTTP, or a 2xx response with `status: false`) throws
@@ -260,6 +323,8 @@ Runnable, self-contained scripts under [`examples/`](./examples):
 | [`iframe.ts`](./examples/iframe.ts) | Embedded IFrame checkout with custom CSS variables |
 | [`query.ts`](./examples/query.ts) | BIN lookup, transaction/order detail, reports, commissions, installments, and card search |
 | [`card.ts`](./examples/card.ts) | Add, update, search, and remove a saved card |
+| [`payment-link.ts`](./examples/payment-link.ts) | Create a payment link, query its status, and list links |
+| [`insurance.ts`](./examples/insurance.ts) | An insurance-sector payment, then refunding it via the regular refund endpoint |
 
 ```bash
 TREPS_USERNAME=... TREPS_PASSWORD=... TREPS_MERCHANT_ID=... npx tsx examples/quickstart.ts
@@ -277,9 +342,8 @@ mock server in tests).
 
 ## Roadmap
 
-Not yet covered by this SDK (planned as fast-follow modules):
+Not yet covered by this SDK (planned as fast-follow module):
 
-- Insurance and payment links
 - Closed Loop Wallet
 
 Contributions and issues are welcome — see [SECURITY.md](./SECURITY.md) for reporting

@@ -10,6 +10,8 @@ export { ThreeDSecureResource } from './resources/threeDSecure.js';
 export { HostedPageResource } from './resources/hostedPage.js';
 export { QueryResource } from './resources/query.js';
 export { CardResource } from './resources/card.js';
+export { PaymentLinkResource } from './resources/paymentLink.js';
+export { InsuranceResource } from './resources/insurance.js';
 
 export type {
   ApiResponse,
@@ -87,3 +89,19 @@ export type {
   RemoveCardRequest,
   RemoveCardResponseData,
 } from './types/card.js';
+
+export type {
+  PaymentLinkBuyer,
+  PaymentLinkProduct,
+  PaymentLinkCreateRequest,
+  PaymentLinkCreateResponseData,
+  PaymentLinkQueryRequest,
+  PaymentLinkQueryResponseData,
+  PaymentLinkQueryProduct,
+  PaymentLinkQueryBuyer,
+  PaymentLinkListRequest,
+  PaymentLinkListItem,
+  PaymentLinkListResponseData,
+} from './types/paymentLink.js';
+
+export type { InsuranceCard, InsurancePaymentRequest, InsurancePaymentResponseData } from './types/insurance.js';
