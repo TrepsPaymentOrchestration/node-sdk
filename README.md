@@ -161,7 +161,7 @@ const session = await treps.hostedPage.createIframe({
   iframe_web_uri: 'https://your-site.com/checkout',
   lang: 'tr',
   'css-variables': {
-    button_background_color: '#10b981',
+    'button-background-color': '#10b981',
     'font-family': 'Segoe UI, Roboto, sans-serif',
   },
 });

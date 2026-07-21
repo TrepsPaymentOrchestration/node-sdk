@@ -44,37 +44,37 @@ export interface HostedPageInitRequest {
 }
 
 /**
- * Inline CSS customization for the embedded IFrame payment form. Field naming is inconsistent
- * in the source spec (a mix of underscored tokens and literal hyphenated CSS properties) — kept
- * exactly as documented since that's what the API expects on the wire.
+ * Inline CSS customization for the embedded IFrame payment form. All keys are hyphenated,
+ * matching the actual wire format used by the API (the underscored variants that appear in
+ * some prose documentation are a docs inconsistency, not what the API accepts).
  */
 export interface IFrameCssVariables {
-  text_color?: string;
-  text_font_weight?: string;
+  'text-color'?: string;
+  'text-font-weight'?: string;
   'font-family'?: string;
   'font-size'?: string;
-  input_bg?: string;
-  input_border?: string;
-  input_radius?: string;
-  input_padding?: string;
-  input_color?: string;
-  input_font_weight?: string;
-  button_background_color?: string;
-  button_background_color_hover?: string;
-  button_color?: string;
-  button_color_hover?: string;
-  button_padding?: string;
-  button_border?: string;
-  button_border_hover?: string;
-  button_width?: string;
-  button_max_width?: string;
-  button_transition?: string;
-  button_container_text_align?: string;
-  button_container_margin_top?: string;
-  label_margin?: string;
-  installment_border_color?: string;
-  installment_selected_border_color?: string;
-  installment_selected_background_color?: string;
+  'input-bg'?: string;
+  'input-border'?: string;
+  'input-radius'?: string;
+  'input-padding'?: string;
+  'input-color'?: string;
+  'input-font-weight'?: string;
+  'button-background-color'?: string;
+  'button-background-color-hover'?: string;
+  'button-color'?: string;
+  'button-color-hover'?: string;
+  'button-padding'?: string;
+  'button-border'?: string;
+  'button-border-hover'?: string;
+  'button-width'?: string;
+  'button-max-width'?: string;
+  'button-transition'?: string;
+  'button-container-text-align'?: string;
+  'button-container-margin-top'?: string;
+  'label-margin'?: string;
+  'installment-border-color'?: string;
+  'installment-selected-border-color'?: string;
+  'installment-selected-background-color'?: string;
   /** '0' or '1' as a string, matching the documented examples. */
   'hide-installments'?: string;
   /** '0' or '1' as a string, matching the documented examples. */
