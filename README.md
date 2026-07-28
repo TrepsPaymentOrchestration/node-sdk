@@ -11,7 +11,9 @@ Transactions** (sale / pre-auth / post-auth / refund / void), **3D Secure**, the
 **Secure Payment Page** (Hosted Page) and its **embedded IFrame** variant, **Query
 Operations** (BIN lookup, transaction/order detail & reporting, commissions, installments,
 saved-card search), **Card Operations** (add / update / remove a tokenized card), **Payment
-Links**, and **Insurance-sector Payments**. See [Roadmap](#roadmap) for what's next.
+Links**, **Insurance-sector Payments**, and **Pazaryeri (Marketplace / Split Payment)**
+(sub-merchant registry, order approve/pay/seize/refund/collect/cancel, settlement reporting, and
+async report downloads). See [Roadmap](#roadmap) for what's next.
 
 Full API reference: **[REPLACE ME: public docs site URL]** (Transaction Types, 3D Secure,
 Secure Payment Page, and Hash Verification pages).
@@ -293,6 +295,94 @@ refund" variant is in turn identical to its own regular refund entry, which look
 documentation copy/paste rather than an intentionally distinct contract), so nothing
 insurance-specific is duplicated here.
 
+## Pazaryeri (Marketplace / Split Payment)
+
+Register sub-merchants, then approve and allocate a split-payment order's funds across them:
+
+```ts
+const subMerchant = await treps.marketplace.addSubMerchant({
+  reference_id: 'SUB-001',
+  name: 'Örnek Mağaza A.Ş.',
+  sole_prop_flag: 0,
+  tax_office: 'Kadıköy',
+  vkn_tckn: '1234567890',
+  address: 'Örnek Mahallesi No:1',
+  district: 'Kadıköy',
+  province_code: '34',
+  country_alpha3: 'TUR',
+  email: 'ornek@example.com',
+  phone: '+905551234567',
+  accounting_transfer_method: 1,
+  iban_owner_name: 'Örnek Mağaza A.Ş.',
+  iban: 'TR000006100000000000000001',
+  contact_name: 'Ayşe',
+  contact_surname: 'Yılmaz',
+  blocked_day_count: 3,
+  status: 1,
+});
+
+await treps.marketplace.updateSubMerchant({ reference_id: 'SUB-001', blocked_day_count: 5 });
+const found = await treps.marketplace.findSubMerchants({ status: 1, page: 1, page_size: 10 });
+
+await treps.marketplace.approveOrders([
+  { oid: 'ORDER-OID-1001', sub_merchant_reference_id: 'SUB-001', partial_approve: false, approve_amount: 250 },
+]);
+
+const allocation = await treps.marketplace.allocateOrderPayments([
+  { sub_merchant_reference_id: 'SUB-001', amount: 250, payment_reference_codes: ['PAY-REF-1'] },
+]);
+```
+
+> **Atomic batch, read this before relying on `items[].success`:** `allocateOrderPayments` is
+> atomic across the *whole* batch. If `allocation.success` is `false`, none of the rows were
+> actually applied — the entire list is rolled back — even if some `allocation.items[].success`
+> entries individually read `true`. A row only genuinely succeeded when both its own
+> `item.success === true` **and** the top-level `allocation.success === true`.
+
+`treps.marketplace.updateConfig({ payment_transfer_approve_required: 1 })` toggles whether
+payment transfers require manual approval — there is **no read/GET endpoint** for this setting,
+it's write-only.
+
+Settlement (hakediş) reporting:
+
+```ts
+const summary = await treps.marketplace.settlementSummary({ sub_merchant_reference_ids: ['SUB-001'] });
+const detail = await treps.marketplace.settlementDetail({ sub_merchant_reference_ids: ['SUB-001'], page: 1, page_size: 10 });
+```
+
+Split-payment orders can also be refunded/voided per sub-merchant via the regular payment
+methods — pass `sub_merchants` (note the field is `reference_id` there, matching the request
+shape rather than `sub_merchant_reference_id` used elsewhere):
+
+```ts
+await treps.payments.refund({
+  transaction_id,
+  external_transaction_id: 'REFUND-1001',
+  clientIp: req.ip,
+  reason: 'Müşteri iadesi',
+  sub_merchants: [{ reference_id: 'SUB-001', refund_amount: 100 }],
+});
+```
+
+Settlement summary exports run asynchronously — kick one off, then poll and download it via
+`treps.downloadJobs`:
+
+```ts
+await treps.marketplace.exportSettlementSummary({
+  report_name: 'settlement-summary-2026-07',
+  filter: { sub_merchant_reference_ids: ['SUB-001'] },
+});
+
+const jobs = await treps.downloadJobs.search({ report_type: 1 }); // 1 = SubMerchantSettlement
+const completed = jobs.items.find((job) => job.job_status === 2); // 2 = Completed
+
+if (completed) {
+  const file = await treps.downloadJobs.download(completed.id); // Buffer
+}
+
+await treps.downloadJobs.cancel(someJobId); // cancels a pending/in-progress job
+```
+
 ## Error handling
 
 Any failed request (non-2xx HTTP, or a 2xx response with `status: false`) throws
@@ -325,6 +415,7 @@ Runnable, self-contained scripts under [`examples/`](./examples):
 | [`card.ts`](./examples/card.ts) | Add, update, search, and remove a saved card |
 | [`payment-link.ts`](./examples/payment-link.ts) | Create a payment link, query its status, and list links |
 | [`insurance.ts`](./examples/insurance.ts) | An insurance-sector payment, then refunding it via the regular refund endpoint |
+| [`marketplace.ts`](./examples/marketplace.ts) | Sub-merchant registration, order approve/allocate, settlement reporting, a split refund, and an async report export/download |
 
 ```bash
 TREPS_USERNAME=... TREPS_PASSWORD=... TREPS_MERCHANT_ID=... npx tsx examples/quickstart.ts

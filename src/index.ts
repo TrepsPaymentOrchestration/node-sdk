@@ -12,6 +12,8 @@ export { QueryResource } from './resources/query.js';
 export { CardResource } from './resources/card.js';
 export { PaymentLinkResource } from './resources/paymentLink.js';
 export { InsuranceResource } from './resources/insurance.js';
+export { MarketplaceResource } from './resources/marketplace.js';
+export { DownloadJobResource } from './resources/downloadJob.js';
 
 export type {
   ApiResponse,
@@ -105,3 +107,37 @@ export type {
 } from './types/paymentLink.js';
 
 export type { InsuranceCard, InsurancePaymentRequest, InsurancePaymentResponseData } from './types/insurance.js';
+
+export type {
+  MarketplaceSubMerchantAddRequest,
+  MarketplaceSubMerchantUpdateRequest,
+  MarketplaceSubMerchantGetRequest,
+  MarketplaceSubMerchant,
+  MarketplaceSubMerchantFindRequest,
+  MarketplaceSubMerchantFindResponseData,
+  MarketplaceConfigUpdateRequest,
+  MarketplaceOrderApproveRequest,
+  MarketplaceOrderPayRequest,
+  MarketplaceOrderPayAllocateRequest,
+  MarketplaceOrderPayAllocation,
+  MarketplaceOrderPayAllocateResultItem,
+  MarketplaceOrderPayAllocateResponseData,
+  MarketplaceOrderSeizeRequest,
+  MarketplaceOrderRefundRequest,
+  MarketplaceOrderCollectDeptRequest,
+  MarketplaceOrderCancelRequest,
+  MarketplaceSettlementSummaryRequest,
+  MarketplaceSettlementSummaryItem,
+  MarketplaceSettlementSummaryResponseData,
+  MarketplaceSettlementSummaryExportRequest,
+  MarketplaceSettlementDetailRequest,
+  MarketplaceSettlementDetailItem,
+  MarketplaceSettlementDetailResponseData,
+  MarketplaceRefundSubMerchant,
+} from './types/marketplace.js';
+
+export type {
+  DownloadJobSearchRequest,
+  DownloadJobItem,
+  DownloadJobSearchResponseData,
+} from './types/downloadJob.js';

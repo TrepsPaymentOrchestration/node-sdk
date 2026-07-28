@@ -8,6 +8,8 @@ import { QueryResource } from './resources/query.js';
 import { CardResource } from './resources/card.js';
 import { PaymentLinkResource } from './resources/paymentLink.js';
 import { InsuranceResource } from './resources/insurance.js';
+import { MarketplaceResource } from './resources/marketplace.js';
+import { DownloadJobResource } from './resources/downloadJob.js';
 
 export type TrepsEnvironment = 'sandbox' | 'production';
 
@@ -62,6 +64,10 @@ export class TrepsClient {
   readonly paymentLinks: PaymentLinkResource;
   /** Insurance-sector payments. */
   readonly insurance: InsuranceResource;
+  /** Pazaryeri (Marketplace / Split Payment): sub-merchants, config, orders, settlement reporting. */
+  readonly marketplace: MarketplaceResource;
+  /** Async report generation/download jobs (currently used by marketplace settlement exports). */
+  readonly downloadJobs: DownloadJobResource;
 
   constructor(options: TrepsClientOptions) {
     this.username = options.username;
@@ -77,6 +83,8 @@ export class TrepsClient {
     this.cards = new CardResource(this);
     this.paymentLinks = new PaymentLinkResource(this);
     this.insurance = new InsuranceResource(this);
+    this.marketplace = new MarketplaceResource(this);
+    this.downloadJobs = new DownloadJobResource(this);
   }
 
   /** Performs POST /api/auth and returns the raw response — most callers don't need this directly. */
@@ -117,6 +125,30 @@ export class TrepsClient {
     }
 
     return parsed.data as T;
+  }
+
+  /**
+   * GET/POST against the Treps API with an auto-attached bearer token, for endpoints that
+   * return a raw file instead of the usual JSON envelope (e.g. `downloadJobs.download`).
+   */
+  async requestBinary(method: 'GET' | 'POST', path: string): Promise<Buffer> {
+    const token = await this.ensureLoggedIn();
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token.accessToken}` },
+    });
+
+    if (!response.ok) {
+      const parsed = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
+      throw new TrepsApiError(
+        parsed?.message ?? `Treps API request failed with HTTP ${response.status}`,
+        response.status,
+        parsed?.errors ?? null,
+        parsed,
+      );
+    }
+
+    return Buffer.from(await response.arrayBuffer());
   }
 
   private async ensureLoggedIn(): Promise<CachedToken> {

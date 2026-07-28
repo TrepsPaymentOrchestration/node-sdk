@@ -1,4 +1,5 @@
 import type { PaymentRequestBase, PaymentResponseData } from './common.js';
+import type { MarketplaceRefundSubMerchant } from './marketplace.js';
 
 /** POST /api/payment/pay — transaction_type: 1 (Auth) */
 export interface SaleRequest extends PaymentRequestBase {
@@ -32,6 +33,12 @@ export interface RefundRequest {
   /** Amount to refund. Omit to refund the full original amount. */
   amount?: number;
   reason?: string;
+  /**
+   * Pazaryeri (split payment) orders only — per-sub-merchant breakdown of how this refund is
+   * allocated. Omit to refund the full amount as a single transaction. See
+   * `MarketplaceRefundSubMerchant` for a note on its `reference_id` field naming.
+   */
+  sub_merchants?: MarketplaceRefundSubMerchant[];
   clientIp: string;
 }
 
@@ -43,6 +50,12 @@ export interface VoidRequest {
   transaction_id?: string;
   external_transaction_id: string;
   reason?: string;
+  /**
+   * Pazaryeri (split payment) orders only — per-sub-merchant breakdown of how this void is
+   * allocated. Omit to void the full amount as a single transaction. See
+   * `MarketplaceRefundSubMerchant` for a note on its `reference_id` field naming.
+   */
+  sub_merchants?: MarketplaceRefundSubMerchant[];
   clientIp: string;
 }
 
