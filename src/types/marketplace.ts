@@ -58,7 +58,27 @@ export interface MarketplaceSubMerchantFindRequest {
   reference_id?: string;
   reference_ids?: string[];
   name?: string;
+  commercial_name?: string;
+  /** Legal entity type enum. 1=BIREYSEL, 2=SAHIS, 3=LTD, 4=AS, 5=DERNEK. */
+  sole_prop_flag?: number;
+  tax_office?: string;
   vkn_tckn?: string;
+  district?: string;
+  province_code?: string;
+  /** ISO 3166-1 alpha-3, e.g. "TUR". */
+  country_alpha3?: string;
+  email?: string;
+  phone?: string;
+  /** 1=IBAN, 2=WALLET. */
+  accounting_transfer_method?: number;
+  iban_owner_name?: string;
+  iban?: string;
+  wallet_account_code?: string;
+  /**
+   * 1 = active, 0 = passive. Not reliably honored server-side for filtering — MerchantPanel
+   * stopped sending it and filters active/inactive client-side instead. Kept here for
+   * completeness.
+   */
   status?: number;
   page?: number;
   page_size?: number;

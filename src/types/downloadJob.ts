@@ -14,21 +14,29 @@ export interface DownloadJobSearchRequest {
   page_size?: number;
 }
 
-/**
- * A single job row. Only `id`, `report_type`, and `job_status` are confirmed by the source
- * contract — additional properties (e.g. timestamps, the originating filter) are almost
- * certainly present but unspecified, so they're left as opaque `unknown` values rather than
- * guessed at.
- */
-export interface DownloadJobItem {
+/** A single job row, as returned by POST /api/downloadjob/search. */
+export interface DownloadJob {
   id: number;
   report_type: number;
+  report_name: string;
+  /** 0 = Pending, 1 = Processing, 2 = Completed, 3 = Failed, 4 = Cancelling, 5 = Cancelled. */
   job_status: number;
-  [key: string]: unknown;
+  total_row_count: number;
+  processed_row_count: number;
+  progress_percentage: number;
+  error_message: string | null;
+  /** ISO 8601 datetime. */
+  insert_date: string;
+  /** ISO 8601 datetime. */
+  started_date: string | null;
+  /** ISO 8601 datetime. */
+  completed_date: string | null;
+  /** ISO 8601 datetime. */
+  cancelled_date: string | null;
 }
 
 export interface DownloadJobSearchResponseData {
-  items: DownloadJobItem[];
+  items: DownloadJob[];
   total_count: number;
   page: number;
   page_size: number;

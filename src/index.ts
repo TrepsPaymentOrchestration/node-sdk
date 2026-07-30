@@ -138,6 +138,6 @@ export type {
 
 export type {
   DownloadJobSearchRequest,
-  DownloadJobItem,
+  DownloadJob,
   DownloadJobSearchResponseData,
 } from './types/downloadJob.js';
