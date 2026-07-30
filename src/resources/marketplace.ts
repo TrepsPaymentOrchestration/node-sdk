@@ -116,7 +116,11 @@ export class MarketplaceResource {
     return this.client.request<unknown>('POST', '/api/marketplace/order/seized', request);
   }
 
-  /** POST /api/marketplace/order/refund — refunds (part of) an order back to the buyer. */
+  /**
+   * POST /api/marketplace/order/refund — refunds (part of) an order back to the buyer at the
+   * sub-merchant level. Note: the reference MerchantPanel app doesn't use this endpoint — it
+   * refunds marketplace orders via `payments.refund()`'s `sub_merchants` field instead.
+   */
   refundOrder(request: MarketplaceOrderRefundRequest): Promise<unknown> {
     return this.client.request<unknown>('POST', '/api/marketplace/order/refund', request);
   }
@@ -126,7 +130,11 @@ export class MarketplaceResource {
     return this.client.request<unknown>('POST', '/api/marketplace/order/collectdept', request);
   }
 
-  /** POST /api/marketplace/order/cancel */
+  /**
+   * POST /api/marketplace/order/cancel — cancels/voids an order at the sub-merchant level.
+   * Note: the reference MerchantPanel app doesn't use this endpoint — it cancels/voids
+   * marketplace orders via `payments.void()`'s `sub_merchants` field instead.
+   */
   cancelOrder(request: MarketplaceOrderCancelRequest): Promise<unknown> {
     return this.client.request<unknown>('POST', '/api/marketplace/order/cancel', request);
   }
