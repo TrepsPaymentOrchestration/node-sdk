@@ -9,12 +9,22 @@ function escapeHashValue(value: unknown): string {
 }
 
 /**
+ * Lowercase, then compare by UTF-16 code unit (ordinal) — matches the server's C# implementation.
+ * `localeCompare` is NOT equivalent: it puts '_' before digits ("a_b" < "a1"), ordinal does the opposite.
+ */
+function compareKeys(a: string, b: string): number {
+  const la = a.toLowerCase();
+  const lb = b.toLowerCase();
+  return la < lb ? -1 : la > lb ? 1 : 0;
+}
+
+/**
  * Verifies the `hash` field on a payload posted to your `return_url` (by either the 3D Secure
  * or Hosted Page flow), proving it was not tampered with in transit.
  *
  * Algorithm (must match byte-for-byte, ported from the documented reference implementation):
  * 1. Drop `hash`, `encoding`, `countdown`, and any field with an empty value.
- * 2. Sort the remaining keys alphabetically (case-insensitive, locale "en-US").
+ * 2. Sort the remaining keys by their lowercased name, comparing char codes (ordinal).
  * 3. Escape each value: `\` -> `\\`, `|` -> `\|` (same escaping applied to the secret key).
  * 4. Join the escaped values with `|`, then append the escaped secret key.
  * 5. SHA-512 the resulting string and Base64-encode the digest.
@@ -40,7 +50,7 @@ export function verifyReturnUrlHash(payload: object, secretKey: string): boolean
       const value = fields[key];
       return value !== undefined && value !== null && value !== '';
     })
-    .sort((a, b) => a.toLocaleLowerCase('en-US').localeCompare(b.toLocaleLowerCase('en-US')));
+    .sort(compareKeys);
 
   const hashInput =
     sortedKeys.map((key) => escapeHashValue(fields[key])).join('|') + '|' + escapeHashValue(secretKey);

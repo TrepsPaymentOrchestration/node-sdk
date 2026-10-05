@@ -97,7 +97,7 @@ async function main() {
     const excluded = new Set(['hash', 'encoding', 'countdown']);
     const keys = Object.keys(examplePayload)
       .filter((k) => !excluded.has(k.toLowerCase()))
-      .sort((a, b) => a.toLocaleLowerCase('en-US').localeCompare(b.toLocaleLowerCase('en-US')));
+      .sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : 0));
     const escape = (v: unknown) => String(v).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
     const input =
       keys.map((k) => escape((examplePayload as Record<string, unknown>)[k])).join('|') +
